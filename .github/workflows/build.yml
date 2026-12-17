@@ -20,7 +20,8 @@ jobs:
 
       - name: Prepare commonlib-shared package
         run: |
-          git clone --depth 1 https://github.com/alandtse/commonlib-shared.git "$env:RUNNER_TEMP\commonlib-shared-src"
+          git clone https://github.com/alandtse/commonlib-shared.git "$env:RUNNER_TEMP\commonlib-shared-src"
+          git -C "$env:RUNNER_TEMP\commonlib-shared-src" checkout 91849965258ddfc57c05709cf2d97257c2fd01f4
           $pkg = "$env:RUNNER_TEMP\commonlib-shared-pkg"
           New-Item -ItemType Directory -Force -Path "$pkg\lib\cmake\commonlib-shared" | Out-Null
           $src = "$env:RUNNER_TEMP\commonlib-shared-src"
