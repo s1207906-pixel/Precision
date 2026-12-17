@@ -15,9 +15,8 @@ jobs:
       - name: Clone CommonLibSSE-NG
         run: |
           git clone https://github.com/alandtse/CommonLibSSE-NG.git "$env:RUNNER_TEMP\CommonLibSSE-NG"
-          git -C "$env:RUNNER_TEMP\CommonLibSSE-NG" rev-list -1 --before="2026-09-01" main
-          $sha = git -C "$env:RUNNER_TEMP\CommonLibSSE-NG" rev-list -1 --before="2026-09-01" main
-          git -C "$env:RUNNER_TEMP\CommonLibSSE-NG" checkout $sha
+          git -C "$env:RUNNER_TEMP\CommonLibSSE-NG" checkout d27f40968783bfd7b371e4fe17ec239c60661974
+          if ($LASTEXITCODE -ne 0) { throw "CommonLib checkout failed" }
 
       - name: Configure
         env:
