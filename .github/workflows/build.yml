@@ -1,0 +1,39 @@
+name: Build Precision DLL
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Clone CommonLibSSE-NG
+        run: git clone --depth 1 https://github.com/alandtse/CommonLibSSE-NG.git "$env:RUNNER_TEMP\CommonLibSSE-NG"
+
+      - name: Configure
+        env:
+          CompiledPluginsPath: ${{ runner.temp }}\output
+          CommonLibSSEPath: ${{ runner.temp }}\CommonLibSSE-NG
+        run: |
+          New-Item -ItemType Directory -Force -Path "$env:CompiledPluginsPath" | Out-Null
+          cmake --preset vs2022-windows
+
+      - name: Build
+        env:
+          CompiledPluginsPath: ${{ runner.temp }}\output
+          CommonLibSSEPath: ${{ runner.temp }}\CommonLibSSE-NG
+        run: cmake --build build --config Release
+
+      - name: Upload DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: Precision-dll
+          path: |
+            ${{ runner.temp }}\output\**\Precision.dll
+            build\**\Release\Precision.dll
+          if-no-files-found: error
