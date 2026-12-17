@@ -19,6 +19,7 @@ jobs:
         env:
           CompiledPluginsPath: ${{ runner.temp }}\output
           CommonLibSSEPath: ${{ runner.temp }}\CommonLibSSE-NG
+          VCPKG_ROOT: C:\vcpkg
         run: |
           New-Item -ItemType Directory -Force -Path "$env:CompiledPluginsPath" | Out-Null
           cmake --preset vs2022-windows
@@ -27,6 +28,7 @@ jobs:
         env:
           CompiledPluginsPath: ${{ runner.temp }}\output
           CommonLibSSEPath: ${{ runner.temp }}\CommonLibSSE-NG
+          VCPKG_ROOT: C:\vcpkg
         run: cmake --build build --config Release
 
       - name: Upload DLL
