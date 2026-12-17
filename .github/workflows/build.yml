@@ -24,6 +24,7 @@ jobs:
           $pkg = "$env:RUNNER_TEMP\commonlib-shared-pkg"
           New-Item -ItemType Directory -Force -Path "$pkg\lib\cmake\commonlib-shared" | Out-Null
           $src = "$env:RUNNER_TEMP\commonlib-shared-src"
+          $src = $src -replace '\\', '/'
           $config = @"
           include(CMakeFindDependencyMacro)
           find_dependency(spdlog CONFIG)
