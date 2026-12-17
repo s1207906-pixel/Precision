@@ -18,6 +18,28 @@ jobs:
           git -C "$env:RUNNER_TEMP\CommonLibSSE-NG" checkout d27f40968783bfd7b371e4fe17ec239c60661974
           if ($LASTEXITCODE -ne 0) { throw "CommonLib checkout failed" }
 
+      - name: Prepare commonlib-shared package
+        run: |
+          git clone --depth 1 https://github.com/alandtse/commonlib-shared.git "$env:RUNNER_TEMP\commonlib-shared-src"
+          $pkg = "$env:RUNNER_TEMP\commonlib-shared-pkg"
+          New-Item -ItemType Directory -Force -Path "$pkg\lib\cmake\commonlib-shared" | Out-Null
+          $src = "$env:RUNNER_TEMP\commonlib-shared-src"
+          $config = @"
+          include(CMakeFindDependencyMacro)
+          find_dependency(spdlog CONFIG)
+          find_dependency(fmt CONFIG)
+          if(NOT TARGET commonlib-shared::commonlib-shared)
+            add_library(commonlib-shared::commonlib-shared INTERFACE IMPORTED)
+            target_include_directories(commonlib-shared::commonlib-shared INTERFACE "$src/include")
+            file(GLOB_RECURSE _cls_sources "$src/src/*.cpp")
+            list(FILTER _cls_sources EXCLUDE REGEX "REX/(INI|JSON|TOML)\\.cpp$")
+            target_sources(commonlib-shared::commonlib-shared INTERFACE `${_cls_sources})
+            target_link_libraries(commonlib-shared::commonlib-shared INTERFACE spdlog::spdlog fmt::fmt)
+            target_compile_definitions(commonlib-shared::commonlib-shared INTERFACE SPDLOG_WCHAR_TO_UTF8_SUPPORT)
+          endif()
+          "@
+          Set-Content -Path "$pkg\lib\cmake\commonlib-shared\commonlib-sharedConfig.cmake" -Value $config
+          python -c "import json; d=json.load(open('vcpkg.json')); d['dependencies']=[{'name':'spdlog','default-features':False,'features':['wchar']} if x=='spdlog' else x for x in d['dependencies']]; json.dump(d, open('vcpkg.json','w'), indent=2)"
       - name: Configure
         env:
           CompiledPluginsPath: ${{ runner.temp }}\output
@@ -25,7 +47,7 @@ jobs:
           VCPKG_ROOT: C:\vcpkg
         run: |
           New-Item -ItemType Directory -Force -Path "$env:CompiledPluginsPath" | Out-Null
-          cmake --preset vs2022-windows -DCMAKE_CXX_FLAGS="/EHsc /MP /W4 /WX /DSPDLOG_WCHAR_TO_UTF8_SUPPORT"
+          cmake --preset vs2022-windows -DCMAKE_CXX_FLAGS="/EHsc /MP /W4 /WX /DSPDLOG_WCHAR_TO_UTF8_SUPPORT" -DCMAKE_PREFIX_PATH="$env:RUNNER_TEMP\commonlib-shared-pkg"
 
       - name: Build
         env:
