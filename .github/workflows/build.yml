@@ -13,7 +13,11 @@ jobs:
           submodules: recursive
 
       - name: Clone CommonLibSSE-NG
-        run: git clone --depth 1 https://github.com/alandtse/CommonLibSSE-NG.git "$env:RUNNER_TEMP\CommonLibSSE-NG"
+        run: |
+          git clone https://github.com/alandtse/CommonLibSSE-NG.git "$env:RUNNER_TEMP\CommonLibSSE-NG"
+          git -C "$env:RUNNER_TEMP\CommonLibSSE-NG" rev-list -1 --before="2026-09-01" main
+          $sha = git -C "$env:RUNNER_TEMP\CommonLibSSE-NG" rev-list -1 --before="2026-09-01" main
+          git -C "$env:RUNNER_TEMP\CommonLibSSE-NG" checkout $sha
 
       - name: Configure
         env:
