@@ -271,7 +271,7 @@ void PendingHit::Run()
 
 		bool bJustKilled = !bIsDead && targetActor->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth) <= 0.f;
 
-		if (Settings::bApplyImpulseOnHit && attacker && attackerProcess && attackerProcess->high) {
+		if (Settings::bApplyImpulseOnHit && !targetActor->IsPlayerRef() && attacker && attackerProcess && attackerProcess->high) {
 			if (!bJustKilled || Settings::bApplyImpulseOnKill) {
 				float impulseMult = Settings::fHitImpulseBaseMult;
 				auto& attackData = attackerProcess->high->attackData;
