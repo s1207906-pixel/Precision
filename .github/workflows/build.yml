@@ -48,7 +48,7 @@ jobs:
           CommonLibSSEPath: ${{ runner.temp }}\CommonLibSSE-NG
           VCPKG_ROOT: C:\vcpkg
         run: |
-          New-Item -ItemType Directory -Force -Path "$env:CompiledPluginsPath" | Out-Null
+          New-Item -ItemType Directory -Force -Path "$env:CompiledPluginsPath\SKSE\Plugins" | Out-Null
           cmake --preset vs2022-windows -DCMAKE_CXX_FLAGS="/EHsc /MP /W4 /WX /DSPDLOG_WCHAR_TO_UTF8_SUPPORT" -DCMAKE_PREFIX_PATH="$env:RUNNER_TEMP\commonlib-shared-pkg"
 
       - name: Build
