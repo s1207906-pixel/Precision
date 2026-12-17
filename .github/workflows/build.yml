@@ -26,7 +26,7 @@ jobs:
           VCPKG_ROOT: C:\vcpkg
         run: |
           New-Item -ItemType Directory -Force -Path "$env:CompiledPluginsPath" | Out-Null
-          cmake --preset vs2022-windows
+          cmake --preset vs2022-windows -DCMAKE_CXX_FLAGS="/EHsc /MP /W4 /WX /DSPDLOG_WCHAR_TO_UTF8_SUPPORT"
 
       - name: Build
         env:
