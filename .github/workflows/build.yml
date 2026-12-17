@@ -31,7 +31,7 @@ jobs:
           find_dependency(fmt CONFIG)
           if(NOT TARGET commonlib-shared::commonlib-shared)
             add_library(commonlib-shared::commonlib-shared INTERFACE IMPORTED)
-            target_include_directories(commonlib-shared::commonlib-shared INTERFACE "$src/include")
+            target_include_directories(commonlib-shared::commonlib-shared INTERFACE "$src/include" "$src/include/REX")
             file(GLOB_RECURSE _cls_sources "$src/src/*.cpp")
             list(FILTER _cls_sources EXCLUDE REGEX "REX/(INI|JSON|TOML)\\.cpp$")
             target_sources(commonlib-shared::commonlib-shared INTERFACE `${_cls_sources})
